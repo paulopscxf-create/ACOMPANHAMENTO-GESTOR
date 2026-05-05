@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Fit — Acompanhamento Diário</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #F97316;
+    --red-dark: #C2580A;
+    --red-glow: rgba(249,115,22,0.18);
+    --black: #080808;
+    --dark: #0F0F0F;
+    --dark2: #161616;
+    --dark3: #1E1E1E;
+    --border: rgba(249,115,22,0.12);
+    --text: #F5F5F5;
+    --muted: #555;
+    --muted2: #888;
+    --green: #22C55E;
+    --yellow: #FACC15;
+    --blue: #60A5FA;
+    --orange: #F97316;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(249,115,22,0.08) 0%, transparent 70%);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--dark);
+    border-bottom: 1px solid rgba(249,115,22,0.2);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--orange);
+  }
+  .logo span { color: var(--text); }
+
+  /* ─── TABS ─── */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    background: var(--dark);
+    border-bottom: 1px solid rgba(249,115,22,0.15);
+    padding: 0 24px;
+    overflow-x: auto;
+  }
+  .tab-bar::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all .2s;
+    letter-spacing: .3px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--red); border-bottom-color: var(--red); }
+
+  /* ─── VIEWS ─── */
+  .view { display:none; padding: 24px; }
+  .view.active { display:block; }
+
+  /* ─── PAGE TITLE ─── */
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+  }
+  .page-sub { color: var(--muted2); font-size: 13px; margin-bottom: 24px; }
+
+  /* ─── STAT CARDS ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--red));
+  }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--muted2); letter-spacing: .8px; text-transform: uppercase; margin-bottom: 8px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; color: var(--accent, var(--text)); }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ─── SECTION HEADER ─── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--muted2);
+  }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-bar select, .filter-bar input {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+  }
+  .filter-bar select:focus, .filter-bar input:focus { border-color: var(--red); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--dark2); }
+  th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--muted2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .4px;
+  }
+  .badge-green { background: rgba(34,197,94,.15); color: var(--green); }
+  .badge-yellow { background: rgba(234,179,8,.15); color: var(--yellow); }
+  .badge-red { background: rgba(249,115,22,.18); color: var(--orange); }
+  .badge-blue { background: rgba(59,130,246,.15); color: var(--blue); }
+
+  .consultor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .consultor-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #000;
+  }
+
+  /* ─── CONSULTANT CARDS ─── */
+  .consultant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .consultant-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+  }
+  .consultant-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .consultant-card.selected { border-color: var(--red); background: rgba(232,25,44,.06); }
+  .cc-header { display:flex; align-items:center; gap: 12px; margin-bottom: 16px; }
+  .cc-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items:center; justify-content:center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    color: #000; font-weight: 700; flex-shrink: 0;
+  }
+  .cc-name { font-weight: 700; font-size: 15px; }
+  .cc-role { font-size: 11px; color: var(--muted2); margin-top: 1px; }
+  .cc-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cc-metric { }
+  .cc-metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 600; }
+  .cc-metric-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; margin-top: 1px; }
+
+  /* ─── FORM (CONSULTOR VIEW) ─── */
+  .form-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .form-card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--orange);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(249,115,22,0.2);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted2); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--red); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group select option { background: var(--dark3); }
+
+  /* ─── PIPELINE ROWS ─── */
+  .pipeline-item {
+    display: grid;
+    grid-template-columns: 1fr 100px 110px 36px;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pipeline-item:last-child { border-bottom: none; }
+  .pipeline-item input, .pipeline-item select {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    outline: none;
+    width: 100%;
+  }
+  .pipeline-item input:focus, .pipeline-item select:focus { border-color: var(--red); }
+  .btn-icon {
+    width: 32px; height: 32px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 16px;
+    transition: all .2s;
+  }
+  .btn-icon:hover { border-color: var(--red); color: var(--red); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    letter-spacing: .3px;
+  }
+  .btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-outline {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+  }
+  .btn-outline:hover { border-color: var(--red); color: var(--red); background: none; }
+  .btn-sm { padding: 8px 16px; font-size: 12px; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--green);
+    color: #000;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap { background: var(--dark3); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+
+  /* ─── TIMELINE ─── */
+  .timeline-entry {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .timeline-entry:last-child { border-bottom: none; }
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .tl-date { font-size: 11px; color: var(--muted2); font-weight: 600; white-space: nowrap; min-width: 80px; }
+  .tl-body { flex: 1; }
+  .tl-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .tl-meta { font-size: 12px; color: var(--muted2); display: flex; flex-wrap: wrap; gap: 10px; }
+  .tl-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: var(--orange);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .consultant-grid { grid-template-columns: 1fr; }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--dark3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LEAD <span>FIT</span> <span style="font-size:13px;color:var(--muted2);font-family:'DM Sans',sans-serif;font-weight:400;letter-spacing:0;margin-left:8px;">Acompanhamento Comercial</span></div>
+  <div style="font-size:12px;color:var(--muted2)" id="headerDate"></div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('consultores')">👥 Por Consultor</button>
+  <button class="tab-btn" onclick="switchTab('registros')">📋 Todos os Registros</button>
+  <button class="tab-btn" onclick="switchTab('pipeline')">🔥 Pipeline</button>
+  <button class="tab-btn" onclick="switchTab('registro')">✏️ Novo Registro</button>
+</div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="view active" id="view-dashboard">
+  <div class="page-title">Dashboard Geral</div>
+  <div class="page-sub" id="dashSub"></div>
+
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent: var(--red)">
+      <div class="stat-label">Contatos Hoje</div>
+      <div class="stat-value" id="s-contatos">0</div>
+      <div class="stat-sub">ligações + msgs</div>
+    </div>
+    <div class="stat-card" style="--accent: var(--green)">
+      <div class="stat-label">Vendas Hoje</div>
+      <div class="stat-value" id="s-vendas">0</div>
+      <div class="stat-sub">matrículas + renovações</div>
+    </div>
+    <div class="stat-card" style="--accent: var(--yellow)">
+      <div class="stat-label">Pipeline Aberto</div>
+      <div class="stat-value" id="s-pipeline">0</div>
+      <div class="stat-sub">negociações ativas</div>
+    </div>
+    <div class="stat-card" style="--accent: var(--blue)">
+      <div class="stat-label">Registros Mês</div>
+      <div class="stat-value" id="s-mes">0</div>
+      <div class="stat-sub">dias registrados</div>
+    </div>
+  </div>
+
+  <div class="section-head"><div class="section-title">Atividade Recente — Últimos 7 dias</div></div>
+  <div style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:4px 16px;margin-bottom:28px" id="timeline-list">
+    <div class="empty"><div class="empty-icon">📭</div>Nenhum registro ainda. Peça aos consultores para registrar o dia deles!</div>
+  </div>
+
+  <div class="section-head"><div class="section-title">Ranking do Mês</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Consultor</th><th>Contatos</th><th>Vendas</th><th>Renovações</th><th>Pipeline</th><th>Projeção</th>
+      </tr></thead>
+      <tbody id="ranking-body">
+        <tr><td colspan="7" class="empty">Sem dados</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ POR CONSULTOR ═══════════════ -->
+<div class="view" id="view-consultores">
+  <div class="page-title">Desempenho por Consultor</div>
+  <div class="page-sub">Clique em um consultor para ver o histórico detalhado</div>
+
+  <div class="consultant-grid" id="cc-grid"></div>
+
+  <div id="cc-detail" style="display:none">
+    <div class="section-head">
+      <div class="section-title" id="cc-detail-title">Histórico</div>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('cc-detail').style.display='none'">Fechar</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Data</th><th>Contatos</th><th>Vendas</th><th>Renov.</th><th>Obs. Dia</th><th>Projeção</th>
+        </tr></thead>
+        <tbody id="cc-detail-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TODOS REGISTROS ═══════════════ -->
+<div class="view" id="view-registros">
+  <div class="page-title">Todos os Registros</div>
+  <div class="page-sub">Histórico completo de atividades da equipe</div>
+
+  <div class="filter-bar">
+    <select id="f-consultor" onchange="renderRegistros()">
+      <option value="">Todos os consultores</option>
+      <option>Eliel</option>
+      <option>Aline</option>
+      <option>Jaque</option>
+      <option>Tai</option>
+    </select>
+    <input type="month" id="f-mes" onchange="renderRegistros()" />
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Exportar CSV</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Data</th><th>Consultor</th><th>Horário</th><th>Contatos</th><th>Vendas</th><th>Renov.</th><th>Pipeline</th><th>Observações</th><th>Projeção</th>
+      </tr></thead>
+      <tbody id="reg-body">
+        <tr><td colspan="9" class="empty">Sem registros</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ PIPELINE ═══════════════ -->
+<div class="view" id="view-pipeline">
+  <div class="page-title">Pipeline — Negociações em Aberto</div>
+  <div class="page-sub">Todas as negociações ativas da equipe</div>
+
+  <div class="filter-bar">
+    <select id="pip-consultor" onchange="renderPipeline()">
+      <option value="">Todos</option>
+      <option>Eliel</option>
+      <option>Aline</option>
+      <option>Jaque</option>
+      <option>Tai</option>
+    </select>
+    <select id="pip-status" onchange="renderPipeline()">
+      <option value="">Todos os status</option>
+      <option>Quente</option>
+      <option>Morno</option>
+      <option>Frio</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Lead / Cliente</th><th>Consultor</th><th>Plano</th><th>Status</th><th>Próxima Ação</th><th>Registrado em</th>
+      </tr></thead>
+      <tbody id="pipeline-body">
+        <tr><td colspan="6" class="empty">Sem negociações em aberto</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ NOVO REGISTRO ═══════════════ -->
+<div class="view" id="view-registro">
+  <div class="page-title">Registrar Meu Dia</div>
+  <div class="page-sub">Preencha ao final do seu turno — leva menos de 3 minutos</div>
+
+  <!-- Identificação -->
+  <div class="form-card">
+    <div class="form-card-title">⚡ IDENTIFICAÇÃO</div>
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Consultor</label>
+        <select id="f-nome">
+          <option value="">Selecione...</option>
+          <option>Eliel</option>
+          <option>Aline</option>
+          <option>Jaque</option>
+          <option>Tai</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="f-data" />
+      </div>
+      <div class="form-group">
+        <label>Horário (início – fim)</label>
+        <input type="text" id="f-horario" placeholder="ex: 09:00 – 18:00" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Contatos -->
+  <div class="form-card">
+    <div class="form-card-title">📱 CONTATOS REALIZADOS</div>
+    <div class="form-row three">
+      <div class="form-group">
+        <label>Ligações realizadas</label>
+        <input type="number" id="f-ligacoes" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Mensagens WhatsApp</label>
+        <input type="number" id="f-msgs" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Atend. presenciais</label>
+        <input type="number" id="f-presenciais" placeholder="0" min="0" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendas -->
+  <div class="form-card">
+    <div class="form-card-title">💰 VENDAS & RENOVAÇÕES</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Novas matrículas</label>
+        <input type="number" id="f-matriculas" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Renovações fechadas</label>
+        <input type="number" id="f-renovacoes" placeholder="0" min="0" />
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Observações das vendas</label>
+        <textarea id="f-obs-vendas" placeholder="Ex: Fechei 2 planos anuais com desconto de captação, 1 renovação semestral..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="form-card">
+    <div class="form-card-title">🔥 NEGOCIAÇÕES EM ABERTO</div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:14px">Adicione cada lead/cliente que está em negociação</div>
+    <div id="pip-rows"></div>
+    <button class="btn btn-outline btn-sm" onclick="addPipelineRow()" style="margin-top:12px">+ Adicionar negociação</button>
+  </div>
+
+  <!-- Projeção -->
+  <div class="form-card">
+    <div class="form-card-title">🎯 PROJEÇÃO & PRÓXIMOS DIAS</div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>O que você planeja fazer nos próximos dias?</label>
+        <textarea id="f-projecao" placeholder="Ex: Ligar para 20 inativos amanhã, fechar a renovação da Fulana na quinta, agendar avaliações..."></textarea>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Observações gerais do dia</label>
+        <textarea id="f-obs-geral" placeholder="Ex: Dificuldades, destaque do dia, algum ponto de atenção para o gestor..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="clearForm()">Limpar</button>
+    <button class="btn" onclick="salvarRegistro()">💾 Salvar Registro do Dia</button>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── COLORS ───
+const COLORS = {
+  Eliel: { bg: '#F97316', text: '#000' },
+  Aline: { bg: '#FB923C', text: '#000' },
+  Jaque: { bg: '#FDBA74', text: '#000' },
+  Tai:   { bg: '#FED7AA', text: '#000' },
+};
+
+// ─── STATE ───
+let records = JSON.parse(localStorage.getItem('lf_records') || '[]');
+let pipelines = JSON.parse(localStorage.getItem('lf_pipelines') || '[]');
+let pipRowCount = 0;
+
+// ─── INIT ───
+function init() {
+  const now = new Date();
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+  document.getElementById('dashSub').textContent = 'Resumo de hoje — ' + now.toLocaleDateString('pt-BR');
+  document.getElementById('f-data').value = now.toISOString().split('T')[0];
+  document.getElementById('f-mes').value = now.toISOString().slice(0,7);
+  renderAll();
+}
+
+function renderAll() {
+  renderDashboard();
+  renderConsultores();
+  renderRegistros();
+  renderPipeline();
+}
+
+// ─── TABS ───
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── CHIP ───
+function consultorChip(name) {
+  if (!name) return '—';
+  const c = COLORS[name] || { bg:'#555', text:'#fff' };
+  return `<span class="consultor-chip" style="background:${c.bg}20">
+    <span class="consultor-avatar" style="background:${c.bg};color:${c.text}">${name[0]}</span>
+    <span style="color:${c.bg}">${name}</span>
+  </span>`;
+}
+
+// ─── DASHBOARD ───
+function renderDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const thisMonth = today.slice(0,7);
+  const todayRecs = records.filter(r => r.data === today);
+  const monthRecs = records.filter(r => r.data.startsWith(thisMonth));
+
+  const totalContatos = todayRecs.reduce((s,r) => s + (r.ligacoes||0) + (r.msgs||0) + (r.presenciais||0), 0);
+  const totalVendas = todayRecs.reduce((s,r) => s + (r.matriculas||0), 0);
+  const totalRenov = todayRecs.reduce((s,r) => s + (r.renovacoes||0), 0);
+  const openPip = pipelines.filter(p => p.status !== 'Fechado').length;
+  const diasMes = [...new Set(monthRecs.map(r => r.data))].length;
+
+  document.getElementById('s-contatos').textContent = totalContatos;
+  document.getElementById('s-vendas').textContent = totalVendas + totalRenov;
+  document.getElementById('s-pipeline').textContent = openPip;
+  document.getElementById('s-mes').textContent = diasMes;
+
+  // Timeline
+  const last7 = records.slice(-30).reverse().slice(0,20);
+  const tl = document.getElementById('timeline-list');
+  if (!last7.length) {
+    tl.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>Nenhum registro ainda. Peça aos consultores para registrar o dia deles!</div>';
+  } else {
+    tl.innerHTML = last7.map(r => {
+      const c = COLORS[r.nome] || { bg:'#555' };
+      const contatos = (r.ligacoes||0)+(r.msgs||0)+(r.presenciais||0);
+      return `<div class="timeline-entry">
+        <div class="tl-dot" style="background:${c.bg}"></div>
+        <div class="tl-date">${formatDate(r.data)}<br><span style="font-weight:400;color:var(--muted)">${r.horario||''}</span></div>
+        <div class="tl-body">
+          <div class="tl-name">${r.nome}</div>
+          <div class="tl-meta">
+            <span>📱 ${contatos} contatos</span>
+            <span>💰 ${(r.matriculas||0)+(r.renovacoes||0)} vendas</span>
+            ${r.obs_geral ? `<span style="color:var(--muted2);font-style:italic">"${r.obs_geral.slice(0,60)}${r.obs_geral.length>60?'…':''}"</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Ranking
+  const consultores = ['Eliel','Aline','Jaque','Tai'];
+  const ranking = consultores.map(nome => {
+    const recs = monthRecs.filter(r => r.nome === nome);
+    return {
+      nome,
+      contatos: recs.reduce((s,r) => s+(r.ligacoes||0)+(r.msgs||0)+(r.presenciais||0), 0),
+      vendas: recs.reduce((s,r) => s+(r.matriculas||0), 0),
+      renovacoes: recs.reduce((s,r) => s+(r.renovacoes||0), 0),
+      pipeline: pipelines.filter(p => p.consultor===nome && p.status!=='Fechado').length,
+      projecao: recs.length ? recs[recs.length-1].projecao : '',
+    };
+  }).sort((a,b) => (b.vendas+b.renovacoes) - (a.vendas+a.renovacoes));
+
+  const medals = ['🥇','🥈','🥉','4️⃣'];
+  document.getElementById('ranking-body').innerHTML = ranking.map((c,i) => `
+    <tr>
+      <td style="font-size:18px">${medals[i]}</td>
+      <td>${consultorChip(c.nome)}</td>
+      <td><strong>${c.contatos}</strong></td>
+      <td><strong style="color:var(--green)">${c.vendas}</strong></td>
+      <td><strong style="color:var(--blue)">${c.renovacoes}</strong></td>
+      <td><span class="badge badge-yellow">${c.pipeline} abertos</span></td>
+      <td style="font-size:12px;color:var(--muted2);max-width:180px">${c.projecao ? c.projecao.slice(0,80)+'…' : '—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── CONSULTORES ───
+function renderConsultores() {
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const consultores = ['Eliel','Aline','Jaque','Tai'];
+  const grid = document.getElementById('cc-grid');
+  grid.innerHTML = consultores.map(nome => {
+    const c = COLORS[nome] || { bg:'#555' };
+    const recs = records.filter(r => r.nome === nome && r.data.startsWith(thisMonth));
+    const contatos = recs.reduce((s,r) => s+(r.ligacoes||0)+(r.msgs||0)+(r.presenciais||0), 0);
+    const vendas = recs.reduce((s,r) => s+(r.matriculas||0), 0);
+    const renov = recs.reduce((s,r) => s+(r.renovacoes||0), 0);
+    const pip = pipelines.filter(p => p.consultor===nome && p.status!=='Fechado').length;
+    const meta = 20; // meta vendas mês
+    const pct = Math.min(100, Math.round((vendas+renov)/meta*100));
+    return `<div class="consultant-card" onclick="showConsultorDetail('${nome}')">
+      <div class="cc-header">
+        <div class="cc-avatar" style="background:${c.bg};color:${c.text}">${nome[0]}</div>
+        <div>
+          <div class="cc-name">${nome}</div>
+          <div class="cc-role">Consultor Comercial</div>
+        </div>
+      </div>
+      <div class="cc-metrics">
+        <div class="cc-metric">
+          <div class="cc-metric-label">Contatos</div>
+          <div class="cc-metric-value" style="color:${c.bg}">${contatos}</div>
+        </div>
+        <div class="cc-metric">
+          <div class="cc-metric-label">Vendas</div>
+          <div class="cc-metric-value" style="color:var(--green)">${vendas+renov}</div>
+        </div>
+        <div class="cc-metric">
+          <div class="cc-metric-label">Pipeline</div>
+          <div class="cc-metric-value" style="color:var(--yellow)">${pip}</div>
+        </div>
+        <div class="cc-metric">
+          <div class="cc-metric-label">Dias reg.</div>
+          <div class="cc-metric-value">${recs.length}</div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);margin-bottom:4px">
+          <span>Meta do mês</span><span>${pct}%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width:${pct}%;background:${c.bg}"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showConsultorDetail(nome) {
+  const recs = records.filter(r => r.nome === nome).sort((a,b) => b.data.localeCompare(a.data));
+  document.getElementById('cc-detail-title').textContent = `Histórico — ${nome}`;
+  document.getElementById('cc-detail-body').innerHTML = recs.length ? recs.map(r => `
+    <tr>
+      <td><strong>${formatDate(r.data)}</strong><br><span style="font-size:11px;color:var(--muted2)">${r.horario||''}</span></td>
+      <td>${(r.ligacoes||0)+(r.msgs||0)+(r.presenciais||0)}</td>
+      <td style="color:var(--green)">${r.matriculas||0}</td>
+      <td style="color:var(--blue)">${r.renovacoes||0}</td>
+      <td style="font-size:12px;color:var(--muted2)">${r.obs_geral||'—'}</td>
+      <td style="font-size:12px;color:var(--muted2);max-width:160px">${r.projecao||'—'}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="6" class="empty">Sem registros</td></tr>';
+  document.getElementById('cc-detail').style.display = 'block';
+  document.getElementById('cc-detail').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── REGISTROS ───
+function renderRegistros() {
+  const consultor = document.getElementById('f-consultor').value;
+  const mes = document.getElementById('f-mes').value;
+  let filtered = records;
+  if (consultor) filtered = filtered.filter(r => r.nome === consultor);
+  if (mes) filtered = filtered.filter(r => r.data.startsWith(mes));
+  filtered = filtered.sort((a,b) => b.data.localeCompare(a.data));
+
+  document.getElementById('reg-body').innerHTML = filtered.length ? filtered.map(r => {
+    const contatos = (r.ligacoes||0)+(r.msgs||0)+(r.presenciais||0);
+    const pips = pipelines.filter(p => p.registroId === r.id).length;
+    return `<tr>
+      <td><strong>${formatDate(r.data)}</strong></td>
+      <td>${consultorChip(r.nome)}</td>
+      <td style="white-space:nowrap;font-size:12px">${r.horario||'—'}</td>
+      <td>${contatos}<br><span style="font-size:10px;color:var(--muted2)">${r.ligacoes||0}lig · ${r.msgs||0}msg · ${r.presenciais||0}pres</span></td>
+      <td style="color:var(--green)">${r.matriculas||0}</td>
+      <td style="color:var(--blue)">${r.renovacoes||0}</td>
+      <td><span class="badge badge-yellow">${pips}</span></td>
+      <td style="font-size:12px;color:var(--muted2);max-width:200px">${r.obs_geral||'—'}</td>
+      <td style="font-size:12px;color:var(--muted2);max-width:180px">${r.projecao||'—'}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="9" class="empty">Sem registros para os filtros selecionados</td></tr>';
+}
+
+// ─── PIPELINE ───
+function renderPipeline() {
+  const consultor = document.getElementById('pip-consultor').value;
+  const status = document.getElementById('pip-status').value;
+  let filtered = pipelines.filter(p => p.status !== 'Fechado');
+  if (consultor) filtered = filtered.filter(p => p.consultor === consultor);
+  if (status) filtered = filtered.filter(p => p.status === status);
+  filtered.sort((a,b) => {
+    const order = { Quente:0, Morno:1, Frio:2 };
+    return (order[a.status]||9) - (order[b.status]||9);
+  });
+
+  const statusBadge = { Quente:'badge-red', Morno:'badge-yellow', Frio:'badge-blue' };
+  document.getElementById('pipeline-body').innerHTML = filtered.length ? filtered.map(p => `
+    <tr>
+      <td><strong>${p.lead}</strong></td>
+      <td>${consultorChip(p.consultor)}</td>
+      <td style="font-size:13px">${p.plano||'—'}</td>
+      <td><span class="badge ${statusBadge[p.status]||'badge-blue'}">${p.status}</span></td>
+      <td style="font-size:12px;color:var(--muted2)">${p.proxima||'—'}</td>
+      <td style="font-size:11px;color:var(--muted)">${formatDate(p.data)}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="6" class="empty">Sem negociações em aberto</td></tr>';
+}
+
+// ─── PIPELINE ROWS (FORM) ───
+function addPipelineRow(data = {}) {
+  const id = ++pipRowCount;
+  const div = document.createElement('div');
+  div.className = 'pipeline-item';
+  div.id = 'pip-row-' + id;
+  div.innerHTML = `
+    <input type="text" placeholder="Nome do lead / cliente" value="${data.lead||''}" id="pip-lead-${id}" />
+    <input type="text" placeholder="Plano interesse" value="${data.plano||''}" id="pip-plano-${id}" />
+    <select id="pip-st-${id}">
+      <option ${data.status==='Quente'?'selected':''}>Quente</option>
+      <option ${data.status==='Morno'||!data.status?'selected':''}>Morno</option>
+      <option ${data.status==='Frio'?'selected':''}>Frio</option>
+    </select>
+    <button class="btn-icon" onclick="document.getElementById('pip-row-${id}').remove()">✕</button>
+  `;
+  document.getElementById('pip-rows').appendChild(div);
+}
+
+// ─── SAVE ───
+function salvarRegistro() {
+  const nome = document.getElementById('f-nome').value;
+  const data = document.getElementById('f-data').value;
+  if (!nome) { showToast('Selecione o consultor!', false); return; }
+  if (!data) { showToast('Informe a data!', false); return; }
+
+  const id = Date.now().toString();
+  const rec = {
+    id, nome, data,
+    horario: document.getElementById('f-horario').value,
+    ligacoes: parseInt(document.getElementById('f-ligacoes').value)||0,
+    msgs: parseInt(document.getElementById('f-msgs').value)||0,
+    presenciais: parseInt(document.getElementById('f-presenciais').value)||0,
+    matriculas: parseInt(document.getElementById('f-matriculas').value)||0,
+    renovacoes: parseInt(document.getElementById('f-renovacoes').value)||0,
+    obs_vendas: document.getElementById('f-obs-vendas').value,
+    projecao: document.getElementById('f-projecao').value,
+    obs_geral: document.getElementById('f-obs-geral').value,
+  };
+  records.push(rec);
+  localStorage.setItem('lf_records', JSON.stringify(records));
+
+  // Salvar pipelines
+  const rows = document.getElementById('pip-rows').querySelectorAll('.pipeline-item');
+  rows.forEach(row => {
+    const rowId = row.id.replace('pip-row-','');
+    const lead = document.getElementById('pip-lead-'+rowId)?.value.trim();
+    if (lead) {
+      pipelines.push({
+        id: Date.now().toString() + Math.random(),
+        registroId: id,
+        consultor: nome,
+        data,
+        lead,
+        plano: document.getElementById('pip-plano-'+rowId)?.value,
+        status: document.getElementById('pip-st-'+rowId)?.value,
+        proxima: '',
+      });
+    }
+  });
+  localStorage.setItem('lf_pipelines', JSON.stringify(pipelines));
+
+  showToast('✅ Registro salvo com sucesso!');
+  clearForm();
+  renderAll();
+}
+
+function clearForm() {
+  ['f-nome','f-horario','f-ligacoes','f-msgs','f-presenciais','f-matriculas','f-renovacoes','f-obs-vendas','f-projecao','f-obs-geral'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-data').value = new Date().toISOString().split('T')[0];
+  document.getElementById('pip-rows').innerHTML = '';
+  pipRowCount = 0;
+}
+
+// ─── EXPORT CSV ───
+function exportCSV() {
+  const headers = ['Data','Consultor','Horário','Ligações','Mensagens','Presenciais','Matrículas','Renovações','Obs.Vendas','Projeção','Obs.Geral'];
+  const rows = records.map(r => [
+    r.data, r.nome, r.horario||'', r.ligacoes||0, r.msgs||0, r.presenciais||0,
+    r.matriculas||0, r.renovacoes||0,
+    (r.obs_vendas||'').replace(/,/g,' '),
+    (r.projecao||'').replace(/,/g,' '),
+    (r.obs_geral||'').replace(/,/g,' ')
+  ]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `leadfit_registros_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ─── UTILS ───
+function formatDate(str) {
+  if (!str) return '—';
+  const [y,m,d] = str.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function showToast(msg, success = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = success ? 'var(--green)' : 'var(--red)';
+  t.style.color = '#000';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── START ───
+init();
+</script>
+</body>
+</html>
